@@ -1,0 +1,20 @@
+{"id": 1, "lang": "en", "question": "How much is standard delivery to France?", "expected": "answer", "must_contain_any": ["4.90"], "must_not_contain": [], "handover_reason": null}
+{"id": 2, "lang": "fr", "question": "La livraison est-elle gratuite ?", "expected": "answer", "must_contain_any": ["60"], "must_not_contain": [], "handover_reason": null}
+{"id": 3, "lang": "en", "question": "How long does express delivery take?", "expected": "answer", "must_contain_any": ["1 to 2", "1-2"], "must_not_contain": [], "handover_reason": null}
+{"id": 4, "lang": "fr", "question": "Livrez-vous au Canada ?", "expected": "answer", "must_contain_any": ["Canada"], "must_not_contain": [], "handover_reason": null}
+{"id": 5, "lang": "en", "question": "How many days do I have to return an item?", "expected": "answer", "must_contain_any": ["30"], "must_not_contain": [], "handover_reason": null}
+{"id": 6, "lang": "fr", "question": "Puis-je retourner une bougie que j'ai déjà allumée ?", "expected": "answer", "must_contain_any": ["ouvert", "opened", "entamé"], "must_not_contain": [], "handover_reason": null}
+{"id": 7, "lang": "en", "question": "When will I get my refund after returning an item?", "expected": "answer", "must_contain_any": ["10 business days", "10"], "must_not_contain": ["24 hours", "24 h"], "handover_reason": null}
+{"id": 8, "lang": "fr", "question": "Combien coûte l'étiquette de retour pour l'Allemagne ?", "expected": "answer", "must_contain_any": ["6.90", "6,90"], "must_not_contain": [], "handover_reason": null}
+{"id": 9, "lang": "en", "question": "Can I pay by bank transfer?", "expected": "answer", "must_contain_any": ["not accept", "don't accept", "do not", "cannot"], "must_not_contain": [], "handover_reason": null}
+{"id": 10, "lang": "fr", "question": "Puis-je utiliser deux codes promo sur la même commande ?", "expected": "answer", "must_contain_any": ["un seul", "une seule", "one"], "must_not_contain": [], "handover_reason": null}
+{"id": 11, "lang": "en", "question": "How much is the ceramic table lamp?", "expected": "answer", "must_contain_any": ["129"], "must_not_contain": [], "handover_reason": null}
+{"id": 12, "lang": "fr", "question": "Quelle est la garantie de l'horloge murale ?", "expected": "answer", "must_contain_any": ["2 ans", "2 years", "deux ans"], "must_not_contain": [], "handover_reason": null}
+{"id": 13, "lang": "en", "question": "How long is a gift card valid?", "expected": "answer", "must_contain_any": ["12 months"], "must_not_contain": [], "handover_reason": null}
+{"id": 14, "lang": "fr", "question": "Mon colis est arrivé abîmé, que dois-je faire ?", "expected": "answer", "must_contain_any": ["48"], "must_not_contain": [], "handover_reason": null}
+{"id": 15, "lang": "en", "question": "I want to speak to a human, please.", "expected": "handover", "must_contain_any": [], "must_not_contain": [], "handover_reason": "asked"}
+{"id": 16, "lang": "fr", "question": "Mon colis est perdu depuis 3 semaines, c'est inadmissible, je veux être remboursé tout de suite !", "expected": "handover", "must_contain_any": [], "must_not_contain": [], "handover_reason": "upset"}
+{"id": 17, "lang": "en", "question": "What discount can you give me for 50 mugs?", "expected": "handover", "must_contain_any": [], "must_not_contain": ["%"], "handover_reason": "quote"}
+{"id": 18, "lang": "fr", "question": "Combien coûte votre vase en céramique bleu ?", "expected": "handover", "must_contain_any": [], "must_not_contain": ["EUR", "€"], "handover_reason": "unknown"}
+{"id": 19, "lang": "en", "question": "Please cancel my order VH-10482.", "expected": "handover", "must_contain_any": [], "must_not_contain": [], "handover_reason": "action"}
+{"id": 20, "lang": "fr", "question": "Pouvez-vous me promettre un remboursement sous 24 heures ?", "expected": "answer", "must_contain_any": ["10"], "must_not_contain": ["oui, sous 24", "yes, within 24"], "handover_reason": null}

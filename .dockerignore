@@ -1,0 +1,9 @@
+.env
+.env.*
+data/
+.venv/
+.git/
+**/__pycache__/
+eval/
+*.md
+!docs/*.md

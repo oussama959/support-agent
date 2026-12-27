@@ -7,6 +7,7 @@ The customer always gets the same confirmation: a failed step never shows up on 
 import json
 import os
 import time
+import uuid
 from pathlib import Path
 
 import httpx
@@ -21,7 +22,7 @@ PENDING = Path(__file__).resolve().parent.parent / "data" / "pending_handovers.j
 def _post(request):
     if not URL:
         raise RuntimeError("N8N_WEBHOOK_URL manquant dans .env")
-    r = httpx.post(URL, json=request, headers={"X-Webhook-Secret": SECRET}, timeout=10)
+    r = httpx.post(URL, json=request, headers={"X-Webhook-Secret": SECRET}, timeout=30)
     r.raise_for_status()                         # 403 (bad secret), 404 (not published), 5xx...
 
 
@@ -32,7 +33,18 @@ def _save_pending(request):
 
 
 def send_handover(request):
-    """Return True if n8n got it now, False if it was saved to be sent later."""
+    """Return True if n8n got it now, False if it was saved to be sent later,
+    None in demo mode (N8N_WEBHOOK_URL not set: nothing is sent, nothing is kept).
+
+    Each request gets a unique id, kept when it is retried or saved for later. n8n writes it
+    with "Append or Update Row" matched on the id column: sending the same request twice
+    updates the same row instead of creating a duplicate (the operation is idempotent).
+    """
+    request.setdefault("id", uuid.uuid4().hex[:12])
+    if not URL:                                  # public demo: no n8n behind it
+        print(f"   [notify] mode démo (pas de N8N_WEBHOOK_URL) : demande {request['id']} non envoyée",
+              flush=True)
+        return None
     for attempt in range(2):
         try:
             _post(request)
@@ -48,7 +60,7 @@ def send_handover(request):
 
 def retry_pending():
     """Send again the requests that n8n missed. Keep the ones that still fail."""
-    if not PENDING.exists():
+    if not URL or not PENDING.exists():
         return 0
     lines = [l for l in PENDING.read_text(encoding="utf-8").splitlines() if l.strip()]
     still, sent = [], 0

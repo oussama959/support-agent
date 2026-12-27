@@ -2,13 +2,17 @@
 
     POST /api/chat      {"message": "..."}                          -> answer or handover
     POST /api/handover  {"name", "email", "order", "message", "reason", "lang"} -> n8n
+    POST /api/feedback  {"vote": "up" | "down", "question", "answer", "lang"}   -> n8n
     GET  /api/health
+    /                   the chat page (static/index.html)
 
     uv run python -m uvicorn api:app --app-dir src --port 8000
 """
 import re
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from agent import respond
@@ -56,8 +60,37 @@ def handover(body: Handover):
     request = {"reason": body.reason if body.reason in REASONS else "human",
                "name": body.name.strip(), "email": email, "order": body.order.strip(),
                "message": body.message.strip(), "lang": "fr" if body.lang == "fr" else "en"}
-    send_handover(request)                   # True or False: the customer is told the same thing
+    sent = send_handover(request)            # True or False: the customer is told the same thing
+    if sent is None:                         # public demo without n8n: say so honestly
+        text = ("Démo : dans la version réelle, votre demande serait enregistrée dans Google Sheets et "
+                "la boutique serait prévenue par e-mail. Rien n'a été envoyé ni conservé."
+                if request["lang"] == "fr" else
+                "Demo: in the real version, your request would be saved to Google Sheets and the shop "
+                "notified by email. Nothing was sent or stored.")
+        return {"ok": True, "text": text, "demo": True}
     text = ("Merci, votre demande est transmise. Notre équipe vous répond sous 1 jour ouvré."
             if request["lang"] == "fr" else
             "Thank you, your request has been passed on. Our team will answer within 1 business day.")
     return {"ok": True, "text": text}
+
+
+class Feedback(BaseModel):
+    vote: str
+    question: str = Field(max_length=1000)
+    answer: str = Field(default="", max_length=2000)
+    lang: str = "en"
+
+
+@app.post("/api/feedback")
+def feedback(body: Feedback):
+    """👍 / 👎 under an answer -> a row in the same Google Sheet (reason feedback-up / feedback-down).
+    The bad answers become new test questions: that is how the agent improves over time."""
+    vote = "up" if body.vote == "up" else "down"
+    send_handover({"reason": f"feedback-{vote}", "name": "", "email": "", "order": "",
+                   "message": f"Q: {body.question.strip()}\nA: {body.answer.strip()[:500]}",
+                   "lang": "fr" if body.lang == "fr" else "en"})
+    return {"ok": True}
+
+
+# Last: the chat page. Mounted after the /api routes so it does not hide them.
+app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "static", html=True), name="ui")

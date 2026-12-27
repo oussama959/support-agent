@@ -1,0 +1,303 @@
+{
+  "name": "Velora - Support handover",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-handover",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "b3fddcfd-ff58-43b0-bf87-658f8739b21e",
+      "name": "Webhook",
+      "webhookId": "ae931f9a-2e18-4fde-aa62-d1837c9796b5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "80WAnla9Nm7v6cLr",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "owner@example.com",
+        "subject": "=Velora - Nouvelle demande ({{ $('Webhook').item.json.body.reason }})",
+        "emailType": "text",
+        "message": "=Nouvelle demande transmise par l'agent de support.  Raison : {{ $('Webhook').item.json.body.reason }} Client : {{ $('Webhook').item.json.body.name }} E-mail : {{ $('Webhook').item.json.body.email }} Commande : {{ $('Webhook').item.json.body.order }} Langue : {{ $('Webhook').item.json.body.lang }}  Message du client : {{ $('Webhook').item.json.body.message }}  Toutes les demandes : ouvrez le tableau \"Velora - Support requests\".",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        592,
+        0
+      ],
+      "id": "2450481c-67c1-49d8-9a18-ae9524a3be14",
+      "name": "Send a message",
+      "webhookId": "12394c57-4a3e-40ad-9555-7d249ee8a4e9",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0slGCI68vY2g391t",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b6ca8552-98d1-4ea3-97fa-9c5e75aa8fa3",
+              "leftValue": "={{ $('Webhook').item.json.body.reason }}",
+              "rightValue": "feedback",
+              "operator": {
+                "type": "string",
+                "operation": "notStartsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        352,
+        0
+      ],
+      "id": "75130679-837c-4c4d-bae1-b38fffe74dbb",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        592,
+        144
+      ],
+      "id": "a86c110b-9786-4591-b78e-44cb0de6ea48",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1D0IGt4lT68CswUkoyFiU8beUW_gSObnbKg4r6O63v4U",
+          "mode": "list",
+          "cachedResultName": "Velora - Support requests",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D0IGt4lT68CswUkoyFiU8beUW_gSObnbKg4r6O63v4U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Feuille 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1D0IGt4lT68CswUkoyFiU8beUW_gSObnbKg4r6O63v4U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "reason": "={{ $json.body.reason }}",
+            "name": "={{ $json.body.name }}",
+            "email": "={{ $json.body.email }}",
+            "order": "={{ $json.body.order }}",
+            "message": "={{ $json.body.message }}",
+            "lang": "={{ $json.body.lang }}",
+            "status": "=à traiter",
+            "id": "={{ $json.body.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order",
+              "displayName": "order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lang",
+              "displayName": "lang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        0
+      ],
+      "id": "b588c4c7-39ab-44ec-9ccd-47a20aa6536e",
+      "name": "Append or update row in sheet",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WcK21iIAWzKPa9aB",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "65952a5c-42d2-4dcd-bead-acb885a0edc4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1992866a80b2da91abcddcc15de81be2209cbb09123ce989f3f73945cd939d58"
+  },
+  "nodeGroups": [],
+  "id": "vS1TtahSKRpkp0Nw",
+  "tags": []
+}

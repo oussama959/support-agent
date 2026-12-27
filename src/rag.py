@@ -58,6 +58,15 @@ def parse(reply):
     return data
 
 
+def excerpt(text, size=300):
+    """The passage without its [file > section] header, cut at a word boundary with "…"."""
+    body = text.split("\n", 1)[-1].strip()
+    if len(body) <= size:
+        return body
+    cut = body[:size].rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:") + " …"
+
+
 def label(meta):
     return f"{meta['source']} > {meta['section']}" if meta.get("section") else meta["source"]
 
@@ -80,7 +89,7 @@ def rag_answer(question):
     used = [n for n in data.get("sources", []) if isinstance(n, int) and 1 <= n <= len(hits)]
     result = {"status": data["status"], "answer": data["answer"].strip(), "model": model,
               "sources": [{"n": n, "label": label(hits[n - 1]["meta"]),
-                           "excerpt": hits[n - 1]["text"].split("\n", 1)[-1][:300]} for n in used]}
+                           "excerpt": excerpt(hits[n - 1]["text"])} for n in used]}
     if result["status"] == "answered":
         bad = unsupported_numbers(result["answer"], sources_text, question)
         if bad:
